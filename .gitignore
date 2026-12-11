@@ -13,3 +13,4 @@ data/processed/
 data/raw/kaggle_solar_power/
 *.log
 .DS_Store
+dist/

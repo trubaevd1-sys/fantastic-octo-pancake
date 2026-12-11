@@ -130,6 +130,8 @@ solarpredict-ai/
 * [Model card](docs/MODEL_CARD.md) · [Архітектура](docs/ARCHITECTURE.md) · [API](docs/API.md)
 * [Архітектура збору відсутніх параметрів (інвертор AC, трансформатор, метео)](docs/DATA_COLLECTION.md)
 * [Інструкція демонстрації журі](docs/DEMO_GUIDE.md) · [Запитання журі та відповіді](docs/JURY_QA.md)
+* **[Посібник для початківців: що робить сервіс і як ним користуватися](docs/USER_GUIDE.md)**
+* Статичне онлайн-демо (знімок даних, без сервера): `python scripts/build_static_demo.py` → `dist/static-demo/`
 * [Презентація](presentation/SolarPredict_AI_DemoDay.pptx) · [Текст виступу](presentation/SPEECH.md)
 * Перезбірка презентації: `npm i pptxgenjs react react-dom react-icons sharp && node presentation/build_deck.js`
 

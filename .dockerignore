@@ -1,0 +1,11 @@
+.git
+**/__pycache__
+data/processed
+data/solarpredict.db*
+data/raw/kaggle_solar_power
+notebooks
+presentation
+reports
+docs
+tests
+*.pt

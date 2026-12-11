@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+node_modules/
+# runtime database & caches (re-created automatically)
+data/solarpredict.db*
+data/db/
+data/processed/
+# secondary dataset is downloaded by scripts/download_data.sh (not redistributed here)
+data/raw/kaggle_solar_power/
+*.log
+.DS_Store

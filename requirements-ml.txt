@@ -1,0 +1,9 @@
+# Training, EDA, notebooks, presentation (on top of requirements.txt)
+-r requirements.txt
+xgboost==3.4.1
+matplotlib==3.11.2
+torch==2.15.0          # LSTM / autoencoder experiments only (not needed by the API)
+python-pptx==1.0.2
+nbformat
+nbconvert
+ipykernel

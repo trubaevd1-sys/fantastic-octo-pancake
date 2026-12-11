@@ -1,0 +1,16 @@
+services:
+  solarpredict:
+    build: .
+    image: solarpredict-ai:1.0.0
+    container_name: solarpredict-ai
+    ports:
+      - "8000:8000"
+    environment:
+      SOLAR_SCHEDULER: "1"        # daily automatic run
+      SOLAR_DAILY_AT: "02:00"     # local time of the daily run
+      SOLAR_SEED_DAYS: "14"       # days pre-processed on first start (demo history)
+    volumes:
+      - solar_db:/app/data/db     # SQLite database persists between restarts
+    restart: unless-stopped
+volumes:
+  solar_db:

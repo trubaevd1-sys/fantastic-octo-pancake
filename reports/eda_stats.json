@@ -1,0 +1,183 @@
+{
+  "lazzaretti": {
+    "rows_raw": 1373798,
+    "columns_raw": [
+      "vdc1",
+      "vdc2",
+      "idc1",
+      "idc2",
+      "irr",
+      "pvt",
+      "f_nv"
+    ],
+    "n_measured_features": 6,
+    "missing_values": 0,
+    "duplicate_rows_full": 0,
+    "days": 16,
+    "label_counts_samples": {
+      "normal": 1162931,
+      "short_circuit": 5999,
+      "degradation": 10371,
+      "open_circuit": 6024,
+      "shading": 188473
+    },
+    "describe": {
+      "vdc1": {
+        "count": 1373798.0,
+        "mean": 135.118,
+        "std": 136.334,
+        "min": 0.38,
+        "25%": 0.891,
+        "50%": 37.776,
+        "75%": 273.06,
+        "max": 363.974
+      },
+      "vdc2": {
+        "count": 1373798.0,
+        "mean": 134.72,
+        "std": 136.731,
+        "min": 0.316,
+        "25%": 0.884,
+        "50%": 39.837,
+        "75%": 271.986,
+        "max": 368.749
+      },
+      "idc1": {
+        "count": 1373798.0,
+        "mean": 2.277,
+        "std": 3.19,
+        "min": 0.042,
+        "25%": 0.069,
+        "50%": 0.114,
+        "75%": 5.102,
+        "max": 9.655
+      },
+      "idc2": {
+        "count": 1373798.0,
+        "mean": 2.0,
+        "std": 3.038,
+        "min": 0.005,
+        "25%": 0.013,
+        "50%": 0.044,
+        "75%": 4.14,
+        "max": 9.499
+      },
+      "irr": {
+        "count": 1373798.0,
+        "mean": 257.611,
+        "std": 353.122,
+        "min": -0.038,
+        "25%": 1.29,
+        "50%": 1.736,
+        "75%": 590.718,
+        "max": 1085.92
+      },
+      "pvt": {
+        "count": 1373798.0,
+        "mean": 22.773,
+        "std": 14.231,
+        "min": -1.654,
+        "25%": 12.133,
+        "50%": 18.49,
+        "75%": 34.156,
+        "max": 60.822
+      }
+    },
+    "negative_current_samples": 0,
+    "negative_irr_samples": 1,
+    "fault_episodes_ge_60s": {
+      "short_circuit": 12,
+      "degradation": 12,
+      "open_circuit": 10
+    },
+    "fault_episode_median_duration_s": 598.5,
+    "windows_total": 45794,
+    "windows_daylight": 17880,
+    "window_label_counts_daylight_by_split": {
+      "test": {
+        "normal": 1393,
+        "short_circuit": 79,
+        "degradation": 76,
+        "open_circuit": 80,
+        "shading": 494
+      },
+      "train": {
+        "normal": 8879,
+        "short_circuit": 80,
+        "degradation": 230,
+        "open_circuit": 80,
+        "shading": 5405
+      },
+      "val": {
+        "normal": 677,
+        "short_circuit": 40,
+        "degradation": 40,
+        "open_circuit": 40,
+        "shading": 287
+      }
+    },
+    "corr_with_equipment_fault": {
+      "irr": 0.232,
+      "pvt": 0.196,
+      "vdc1": -0.346,
+      "vdc2": -0.495,
+      "idc1": 0.174,
+      "idc2": 0.144,
+      "p_total": 0.117,
+      "p_per_irr": -0.056,
+      "v_imbalance": 0.185,
+      "i_imbalance": -0.027,
+      "min_i_ratio": -0.085,
+      "min_v_ratio": -0.524,
+      "i_cv": 0.013,
+      "v_tcorr": -0.593
+    },
+    "daily_energy_kwh": {
+      "0": 22.11,
+      "1": 21.62,
+      "2": 20.68,
+      "3": 23.5,
+      "4": 26.13,
+      "5": 25.61,
+      "6": 26.77,
+      "7": 24.92,
+      "8": 30.78,
+      "9": 31.2,
+      "10": 31.59,
+      "11": 31.72,
+      "12": 29.82,
+      "13": 30.01,
+      "14": 29.28,
+      "15": 29.09
+    }
+  },
+  "kaggle": {
+    "plant_1": {
+      "rows_after_merge": 68774,
+      "inverters": 22,
+      "period": [
+        "2020-05-15 00:00:00",
+        "2020-06-17 23:45:00"
+      ],
+      "timestamps": 3157,
+      "expected_rows_if_complete": 69454,
+      "missing_inverter_intervals": 680,
+      "median_ac_dc_efficiency_daylight": 0.9790087464121132,
+      "zero_output_daylight_rows": 63
+    },
+    "plant_2": {
+      "rows_after_merge": 67698,
+      "inverters": 22,
+      "period": [
+        "2020-05-15 00:00:00",
+        "2020-06-17 23:45:00"
+      ],
+      "timestamps": 3259,
+      "expected_rows_if_complete": 71698,
+      "missing_inverter_intervals": 4000,
+      "median_ac_dc_efficiency_daylight": 0.979328696235474,
+      "zero_output_daylight_rows": 3774
+    },
+    "plant_1_raw_dc_to_ac_ratio_median": 10.219351956007106
+  }
+}

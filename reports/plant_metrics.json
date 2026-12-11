@@ -1,0 +1,90 @@
+{
+  "plant_1": {
+    "expected_power_model": {
+      "train_until": "2020-06-04 00:00:00",
+      "test_mae_kw": 27.522742683291668,
+      "test_r2": 0.9846592436794909,
+      "test_mape_daylight": 0.04176816308690049
+    },
+    "inverters": 22,
+    "daylight_intervals_scored": 30718,
+    "anomalous_interval_share": 0.012305488638583242,
+    "anomaly_types": {
+      "under_performance": 315,
+      "zero_output": 63
+    },
+    "inverter_days_index_ge_60": 0,
+    "inverter_days_total": 748,
+    "top_inverters_by_mean_index": {
+      "bvBOhCH3iADSZry": 10.2,
+      "1BY6WEcLGh8j5v7": 9.7,
+      "WRmjgnKYAwPKWDb": 3.4,
+      "z9Y9gH1T5YWrNuG": 3.4,
+      "ih0vzX44oOqAx2f": 3.0
+    },
+    "synthetic_sensitivity_test": {
+      "inverter": "adLQvlD726eNBSB",
+      "baseline_median_daily_index_test": 0.6499999999999999,
+      "x0.9": {
+        "interval_detection_rate": 0.017006802721088437,
+        "median_daily_index": 6.449999999999999
+      },
+      "x0.8": {
+        "interval_detection_rate": 0.23299319727891157,
+        "median_daily_index": 26.700000000000003
+      },
+      "x0.7": {
+        "interval_detection_rate": 0.9336734693877551,
+        "median_daily_index": 79.05
+      },
+      "x0.5": {
+        "interval_detection_rate": 1.0,
+        "median_daily_index": 98.7
+      }
+    }
+  },
+  "plant_2": {
+    "expected_power_model": {
+      "train_until": "2020-06-04 00:00:00",
+      "test_mae_kw": 99.01783364387465,
+      "test_r2": 0.556352546178573,
+      "test_mape_daylight": 10.07504062629492
+    },
+    "inverters": 22,
+    "daylight_intervals_scored": 28796,
+    "anomalous_interval_share": 0.15470898735935545,
+    "anomaly_types": {
+      "zero_output": 3299,
+      "under_performance": 1156
+    },
+    "inverter_days_index_ge_60": 94,
+    "inverter_days_total": 716,
+    "top_inverters_by_mean_index": {
+      "Quc1TzYxW2pYoWX": 56.0,
+      "Et9kgGMDl729KT4": 38.3,
+      "LYwnQax7tkwH5Cb": 33.4,
+      "rrq4fwE8jgrTyWY": 30.2,
+      "q49J1IKaHRwDQnt": 25.6
+    },
+    "synthetic_sensitivity_test": {
+      "inverter": "oZ35aAeoifZaQzV",
+      "baseline_median_daily_index_test": 1.3,
+      "x0.9": {
+        "interval_detection_rate": 0.15570934256055363,
+        "median_daily_index": 6.25
+      },
+      "x0.8": {
+        "interval_detection_rate": 0.22837370242214533,
+        "median_daily_index": 21.75
+      },
+      "x0.7": {
+        "interval_detection_rate": 0.8927335640138409,
+        "median_daily_index": 80.65
+      },
+      "x0.5": {
+        "interval_detection_rate": 0.986159169550173,
+        "median_daily_index": 97.65
+      }
+    }
+  }
+}

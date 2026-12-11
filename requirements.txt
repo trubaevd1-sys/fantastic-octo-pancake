@@ -1,0 +1,11 @@
+# Runtime (API + inference + daily pipeline). Versions pinned: saved models are joblib pickles.
+fastapi==0.167.0
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32
+pandas==3.0.5
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.10.0
+lightgbm==4.7.0
+pyarrow==26.0.1
+joblib==1.6.0

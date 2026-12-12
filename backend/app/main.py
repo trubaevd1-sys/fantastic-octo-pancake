@@ -439,6 +439,17 @@ def sample(name: str):
     return FileResponse(f, media_type="text/csv", filename=name)
 
 
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def manifest():
+    return FileResponse(FRONTEND / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/sw.js", include_in_schema=False)
+def service_worker():
+    # served from the root so the worker's scope covers the whole app
+    return FileResponse(FRONTEND / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(FRONTEND / "index.html")

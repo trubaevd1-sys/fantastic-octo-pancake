@@ -72,6 +72,9 @@ def main() -> None:
     (OUT / "static").mkdir()
     shutil.copy(ROOT / "frontend" / "static" / "app.css", OUT / "static" / "app.css")
     shutil.copy(ROOT / "scripts" / "static_demo" / "demo.js", OUT / "static" / "demo.js")
+    shutil.copytree(ROOT / "frontend" / "static" / "icons", OUT / "static" / "icons")
+    shutil.copy(ROOT / "frontend" / "manifest.webmanifest", OUT / "manifest.webmanifest")
+    shutil.copy(ROOT / "frontend" / "sw.js", OUT / "sw.js")  # installable app + offline copy of the snapshot
     js = (ROOT / "frontend" / "static" / "app.js").read_text()
     for s in SAMPLES:
         js = js.replace(f'<a href="/samples/{s}" download>', f'<a href="#" data-sample="{s}">▶ ')
@@ -85,7 +88,7 @@ def main() -> None:
     html = html.replace('<script src="/static/vendor/plotly.min.js" defer></script>', f'<script src="{PLOTLY_CDN}" defer></script>')
     html = html.replace('<script src="/static/app.js" defer></script>',
                         '<script src="static/demo.js"></script>\n  <script src="static/app.js" defer></script>')
-    html = html.replace('</title>', '</title>\n  <meta name="claude:search" content="Онлайн-демо SolarPredict AI: темна панель моніторингу сонячної електростанції з оцінкою ризику несправностей обладнання. Можна переглянути стан станції, список обладнання, AI-прогноз із факторами, аналітику, приклади аналізу CSV і щоденні звіти. Дані — знімок відкритих датасетів.">', 1)
+    html = html.replace('</title>', '</title>\n  <meta name="claude:search" content="Онлайн-демо SolarPredict AI: панель моніторингу (працює і на телефоні, можна встановити як додаток) сонячної електростанції з оцінкою ризику несправностей обладнання. Можна переглянути стан станції, список обладнання, AI-прогноз із факторами, аналітику, приклади аналізу CSV і щоденні звіти. Дані — знімок відкритих датасетів.">', 1)
     html = html.replace('<a href="/docs" target="_blank" rel="noopener">API · Swagger ↗</a>',
                         f'<a href="{REPO_URL}" target="_blank" rel="noopener">Код на GitHub ↗</a>')
     html = html.replace("<b>Демо на відкритих даних.</b>",

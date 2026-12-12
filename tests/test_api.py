@@ -116,3 +116,15 @@ def test_reports_and_analytics(client):
     assert s["devices_total"] >= 5 and "bands" in s
     assert client.get("/risk-bands", params={"score": 85}).json()["band"] == "critical"
     assert client.get("/model").json()["alarm_risk_pct"] == 60.0
+
+
+def test_pwa_manifest_and_service_worker(client):
+    m = client.get("/manifest.webmanifest")
+    assert m.status_code == 200 and "manifest" in m.headers["content-type"]
+    body = m.json()
+    assert body["display"] == "standalone"
+    for icon in body["icons"]:  # every icon the manifest names is actually served
+        assert client.get("/" + icon["src"]).status_code == 200
+    sw = client.get("/sw.js")
+    assert sw.status_code == 200 and "javascript" in sw.headers["content-type"]
+    assert "fetch" in sw.text

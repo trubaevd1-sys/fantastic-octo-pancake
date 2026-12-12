@@ -1,0 +1,1 @@
+{"device":{"id":"LAB-INV-01","name":"Інвертор 5 кВт (NHS Solar 5K-GDM1)","type":"inverter","site":"LAB","source":"lazzaretti_2020","has_telemetry":0,"parent_id":null,"meta":{"note":"Датасет містить лише DC-вхід (стрінги); AC-параметри інвертора відсутні"}},"prediction_history":[],"latest":null,"telemetry":[],"children":[]}

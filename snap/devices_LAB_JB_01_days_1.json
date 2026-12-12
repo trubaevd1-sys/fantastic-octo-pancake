@@ -1,0 +1,1 @@
+{"device":{"id":"LAB-JB-01","name":"З'єднувальні комірки / роз'єми масиву","type":"junction_box","site":"LAB","source":"none","has_telemetry":0,"parent_id":"LAB-ARRAY-01","meta":{"note":"Окремих датчиків немає; ризик опосередковано видно через деградацію/КЗ у стрінгах"}},"prediction_history":[],"latest":null,"telemetry":[],"children":[]}

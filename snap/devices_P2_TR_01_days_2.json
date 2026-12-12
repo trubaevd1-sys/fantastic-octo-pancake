@@ -1,0 +1,1 @@
+{"device":{"id":"P2-TR-01","name":"Трансформатор Plant 2","type":"transformer","site":"P2","source":"none","has_telemetry":0,"parent_id":null,"meta":{"note":"Телеметрії трансформатора немає у відкритих даних — див. docs/DATA_COLLECTION.md"}},"prediction_history":[],"latest":null,"telemetry":[],"children":[]}

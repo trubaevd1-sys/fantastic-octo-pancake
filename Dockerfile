@@ -19,5 +19,6 @@ RUN ./scripts/download_data.sh || echo "WARNING: Kaggle plant data not downloade
 # Pre-compute the windowed feature cache so the first start is fast
 RUN python -c "from ml.data import lazzaretti_windows; lazzaretti_windows()"
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health',timeout=4).status==200 else 1)"
-CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Hosting platforms (Render, Koyeb, Hugging Face…) pass the port in $PORT; locally it is 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD python -c "import os,urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:%s/health' % os.environ.get('PORT','8000'),timeout=4).status==200 else 1)"
+CMD ["sh", "-c", "exec uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

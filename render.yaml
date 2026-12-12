@@ -1,0 +1,15 @@
+# Render Blueprint: free web service built from the Dockerfile.
+# Render → New → Blueprint → choose this repository → Apply.
+services:
+  - type: web
+    name: solarpredict-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: SOLAR_SCHEDULER
+        value: "1"
+      - key: SOLAR_SEED_DAYS
+        value: "14"

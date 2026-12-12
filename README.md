@@ -116,6 +116,9 @@ UI smoke-тест (Playwright, сервер має бути запущений):
 node tests/e2e/ui_smoke.js docs/img 2
 ```
 
+### Безкоштовний хостинг
+Повну версію можна розмістити безкоштовно на Render (файл `render.yaml` уже в репозиторії): інструкція в [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Структура
 
 ```

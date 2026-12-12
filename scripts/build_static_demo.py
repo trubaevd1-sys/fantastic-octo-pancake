@@ -56,7 +56,8 @@ def main() -> None:
             r.raise_for_status()
             save(f"upload_{key(s)}", r.json())
 
-        for p in ["/health", "/summary", "/model", "/uploads?limit=20", "/reports", "/pipeline/runs?limit=10"]:
+        for p in ["/health", "/summary", "/model", "/uploads?limit=20", "/reports", "/pipeline/runs?limit=10",
+                  "/predictions?min_risk=30&source=daily_pipeline&limit=3000", "/events?limit=500"]:
             get(p)
         for d in get("/devices"):
             for days in (1, 2):

@@ -8,6 +8,8 @@ https://trubaevd1-sys.github.io/fantastic-octo-pancake/
 порт зі змінної `$PORT`, а `render.yaml` описує сервіс.
 
 ## Render (рекомендовано)
+Зараз розгорнуто: **https://solarpredict-ai.onrender.com** (автодеплой з гілки `main`).
+
 1. Зареєструйтеся на https://render.com через GitHub.
 2. **New → Blueprint** → оберіть репозиторій `fantastic-octo-pancake` → **Apply**.
    (Або **New → Web Service** → репозиторій → Language: *Docker* → Instance type: *Free* → Health check path: `/health`.)

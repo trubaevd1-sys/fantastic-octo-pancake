@@ -110,10 +110,22 @@ function layout(extra = {}) {
   }, extra);
 }
 const PCFG = { displaylogo: false, responsive: true, modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d"] };
+const isMobile = () => matchMedia("(max-width: 860px)").matches;
+const isTouch = () => matchMedia("(pointer: coarse)").matches;
 function plot(id, data, lay = {}) {
   const el = document.getElementById(id);
   if (!el || !window.Plotly) return;
-  Plotly.react(el, data, layout(lay), PCFG);
+  const L = layout(lay);
+  if (isMobile()) {
+    // phones: no drag-zoom that hijacks page scrolling, no tool bar, tighter margins, tap shows the value
+    L.dragmode = false;
+    L.margin = Object.assign({}, L.margin, { l: Math.min(L.margin.l ?? 52, 42), r: Math.min(L.margin.r ?? 16, 10) });
+    L.font = Object.assign({}, L.font, { size: 11 });
+    L.legend = Object.assign({}, L.legend, { font: { size: 10, color: C.ink2 } });
+    [L.xaxis, L.yaxis].forEach((a) => a && Object.assign(a, { fixedrange: true, automargin: true }));
+    if (L.yaxis?.title && typeof L.yaxis.title === "string") L.yaxis.title = { text: L.yaxis.title, standoff: 4 };
+  }
+  Plotly.react(el, data, L, isMobile() ? { displaylogo: false, responsive: true, displayModeBar: false, scrollZoom: false } : PCFG);
 }
 function line(x, y, name, color, extra = {}) {
   return Object.assign({ x, y, name, type: "scatter", mode: "lines", line: { color, width: 2 } }, extra);
@@ -129,6 +141,11 @@ const ICONS = {
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
   reports: '<rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
   cabinet: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  install: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>',
+  code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
 };
 const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
 const state = { summary: null, devices: null, selected: null };
@@ -142,20 +159,107 @@ const ROUTES = {
   reports: ["Звіти", "Щоденні звіти: перевірені пристрої, аномалії, ризики, рекомендації", viewReports, "Звіти"],
   cabinet: ["Кабінет користувача", "Профіль, мій поріг уваги, обрані пристрої, нотатки та вигляд", viewCabinet, "Кабінет"],
 };
-const MOBILE = ["dashboard", "equipment", "prediction", "history", "cabinet"];
+const MOBILE = ["dashboard", "equipment", "prediction", "history"];
 
 function renderNav() {
   const n = state.summary?.potential_faults;
   $("#nav").innerHTML = Object.entries(ROUTES).map(([k, r], i) => `<a href="#/${k}" data-route="${k}" title="${esc(r[0])} (клавіша ${i + 1})"><span class="nl">${svg(k)}<span>${esc(r[0])}</span></span>${k === "prediction" && n ? `<span class="nav-pill mono">${n}</span>` : ""}</a>`).join("");
-  $("#mnav").innerHTML = MOBILE.map((k) => `<a href="#/${k}" data-route="${k}">${svg(k)}<span>${ROUTES[k][3]}</span></a>`).join("");
+  $("#mnav").innerHTML = MOBILE.map((k) => `<a href="#/${k}" data-route="${k}">${svg(k)}<span>${ROUTES[k][3]}</span>${k === "prediction" && n ? `<i class="mn-badge">${n}</i>` : ""}</a>`).join("")
+    + `<button type="button" id="more-btn" data-route="more" aria-label="Інші розділи">${svg("more")}<span>Ще</span></button>`;
+  $("#more-btn").addEventListener("click", openMore);
+  markActive();
 }
+function markActive() {
+  const cur = (location.hash.replace(/^#\//, "") || "dashboard").split("/")[0];
+  $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === cur));
+  $$("#mnav a").forEach((a) => a.classList.toggle("active", a.dataset.route === cur));
+  $("#more-btn")?.classList.toggle("active", ROUTES[cur] && !MOBILE.includes(cur));
+}
+
+// ---------------------------------------------------------------- phone: "Ще" sheet, device sheet, tables as cards
+function openMore() {
+  const tile = (href, icon, title, sub, id = "") => `<a class="more-tile" ${href ? `href="${href}"` : 'href="#" role="button"'} ${id ? `id="${id}"` : ""}>${svg(icon)}<b>${title}</b><span>${sub}</span></a>`;
+  const docs = document.querySelector('.side-foot a[target="_blank"]');
+  $("#more-body").innerHTML = `<div class="more-grid">
+    ${["analytics", "upload", "reports", "cabinet"].map((k) => tile(`#/${k}`, k, ROUTES[k][3] === "CSV" ? "Завантажити CSV" : ROUTES[k][0], esc(ROUTES[k][1].split(",")[0]))).join("")}
+    ${tile("", "search", "Пошук", "пристрій або розділ", "m-search")}
+    ${tile("", "help", "Довідка", "як користуватися", "m-help")}
+    ${tile("", "install", isStandalone() ? "Додаток встановлено" : "Встановити додаток", isStandalone() ? "ви вже в додатку ✓" : "іконка на екрані телефону", "m-install")}
+    ${docs ? `<a class="more-tile" href="${docs.getAttribute("href")}" target="_blank" rel="noopener">${svg("code")}<b>${esc(docs.textContent.replace("↗", "").trim())}</b><span>відкриється в новій вкладці</span></a>` : ""}
+  </div><div class="dim" style="margin-top:12px;text-align:center">${esc($("#ver").textContent)}</div>`;
+  $("#more-bg").classList.add("open");
+  $("#m-search").addEventListener("click", (e) => { e.preventDefault(); closeMore(); openPalette(); });
+  $("#m-help").addEventListener("click", (e) => { e.preventDefault(); closeMore(); openHelp(); });
+  $("#m-install").addEventListener("click", (e) => { e.preventDefault(); closeMore(); installApp(); });
+  $$("#more-body a[href^='#/']").forEach((a) => a.addEventListener("click", closeMore));
+}
+const closeMore = () => $("#more-bg").classList.remove("open");
+
+function openDevSheet() {
+  if (!isMobile()) return;
+  $("#dev-detail")?.classList.add("sheet-open"); $("#sheet-bg").classList.add("open"); document.body.classList.add("lock");
+}
+function closeDevSheet() {
+  $("#dev-detail")?.classList.remove("sheet-open"); $("#sheet-bg").classList.remove("open"); document.body.classList.remove("lock");
+}
+
+// every table becomes a list of labelled cards on narrow screens (CSS does the layout, we add the labels)
+function labelTables(root = document) {
+  root.querySelectorAll("table").forEach((t) => {
+    const heads = [...t.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+    if (!heads.length) return;
+    t.classList.add("stack");
+    t.querySelectorAll("tbody tr").forEach((tr) => [...tr.children].forEach((td, i) => {
+      if (!td.hasAttribute("data-l")) td.setAttribute("data-l", td.colSpan > 1 ? "" : heads[i] || "");
+    }));
+  });
+}
+let labelQueued = false;
+new MutationObserver(() => {
+  if (labelQueued) return; labelQueued = true;
+  requestAnimationFrame(() => { labelQueued = false; labelTables($("#view")); });
+}).observe(document.getElementById("view"), { childList: true, subtree: true });
+
+// ---------------------------------------------------------------- install as an app (PWA) & offline
+let installEvt = null;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $$("[data-install-state]").forEach((el) => (el.textContent = "Готово до встановлення")); });
+window.addEventListener("appinstalled", () => { installEvt = null; toast("Додаток встановлено — шукайте іконку SolarPredict на екрані"); });
+async function installApp() {
+  if (isStandalone()) { toast("Ви вже працюєте у встановленому додатку ✓"); return; }
+  if (installEvt) {
+    installEvt.prompt();
+    const r = await installEvt.userChoice.catch(() => null);
+    installEvt = null;
+    if (r?.outcome === "accepted") toast("Встановлюємо…");
+    return;
+  }
+  const ios = isIOS();
+  $("#help-body").innerHTML = `<div class="install-hero"><img src="static/icons/icon-192.png" alt="" width="64" height="64"><div><b>SolarPredict на екрані телефону</b><div class="muted">Відкривається без адресного рядка, як звичайний додаток. Останні переглянуті дані доступні навіть без інтернету.</div></div></div>
+    <div class="help-step"><b class="n">1</b><div><b>${ios ? "Відкрийте сайт у Safari" : "Відкрийте сайт у Chrome"}</b><div class="muted">${ios ? "На iPhone встановлення працює саме із Safari." : "Або в Samsung Internet / Edge."}</div></div></div>
+    <div class="help-step"><b class="n">2</b><div><b>${ios ? "Натисніть «Поділитися» ⬆︎ внизу екрана" : "Натисніть меню ⋮ у правому верхньому куті"}</b></div></div>
+    <div class="help-step"><b class="n">3</b><div><b>${ios ? "Оберіть «На екран „Додому“»" : "Оберіть «Встановити додаток» або «Додати на головний екран»"}</b><div class="muted">Потім натисніть «Додати».</div></div></div>
+    <div class="note">На комп'ютері: значок ⊕ «Встановити» праворуч в адресному рядку Chrome / Edge.</div>`;
+  $("#help-bg").classList.add("open");
+}
+function setNet(online) {
+  $("#net-chip").hidden = online;
+  document.body.classList.toggle("offline", !online);
+}
+window.addEventListener("offline", () => { setNet(false); toast("Немає інтернету — показую збережені дані", true); });
+window.addEventListener("online", async () => { setNet(true); toast("З'єднання відновлено"); await refreshHeader(); await route(); });
 
 async function route() {
   const [name, param] = (location.hash.replace(/^#\//, "") || "dashboard").split("/");
   if (name === "help") { openHelp(); history.replaceState(null, "", "#/dashboard"); if (state.routed) return; }
   const key = ROUTES[name] ? name : "dashboard";
   const r = ROUTES[key];
-  $$("#nav a, #mnav a").forEach((a) => a.classList.toggle("active", a.dataset.route === key));
+  markActive();
+  closeDevSheet(); closeMore();
+  if (state.lastRoute !== key) window.scrollTo({ top: 0 });
+  state.lastRoute = key;
+  document.title = `${r[0]} · SolarPredict AI`;
   $("#page-title").textContent = r[0];
   $("#page-sub").textContent = r[1];
   $("#sidebar").classList.remove("open");
@@ -178,7 +282,6 @@ async function refreshHeader() {
     if (!s.next_date) $("#run-btn").textContent = "Усі дні оброблено";
   } catch (e) { $("#date-chip").textContent = "API недоступне"; $("#live-dot").classList.add("off"); $("#live-txt").textContent = "OFFLINE"; }
   renderNav();
-  $$("#nav a, #mnav a").forEach((a) => a.classList.toggle("active", location.hash.startsWith(`#/${a.dataset.route}`) || (!location.hash && a.dataset.route === "dashboard")));
 }
 
 // ---------------------------------------------------------------- Dashboard
@@ -233,6 +336,12 @@ async function viewDashboard(v) {
   const site0 = ["P1", "P2", "LAB"].includes(prefs.site) ? prefs.site : "P1";
   v.innerHTML = `
   ${prefs.name ? `<div class="dim">Вітаємо, <b style="color:${C.ink}">${esc(prefs.name)}</b> · ${esc(prefs.role)} · ваш поріг уваги: <b style="color:${C.ink}">${prefs.threshold}%</b> (<a href="#/cabinet">змінити</a>)</div>` : ""}
+  <div class="quick show-mob">
+    <button type="button" class="q" id="q-plan"><b>${plan.length}</b><span>Мій план</span></button>
+    <a class="q ${s.bands.critical ? "q-red" : ""}" href="#/history/critical"><b>${s.bands.critical}</b><span>Критичні</span></a>
+    <a class="q" href="#/equipment/fav"><b>${favs.length}</b><span>★ Обрані</span></a>
+    <button type="button" class="q" id="q-search"><b>⌕</b><span>Пошук</span></button>
+  </div>
   <div class="grid kpis">
     ${kpi("Загальний стан станції", badge(health[0], health[1]), `${fmt(pctNorm, 1)}%`, "у нормі (низький ризик)", `<b>${normal} з ${s.devices_scored}</b>`)}
     ${kpi("Кількість обладнання", `<span class="tag mono">3 майданчики</span>`, `${s.devices_total} <small>вузли</small>`, "з телеметрією", `<b>${s.devices_monitored}</b>`)}
@@ -244,7 +353,7 @@ async function viewDashboard(v) {
     <div class="sld" id="sld"></div></div>
   <div class="grid g2">
     <div class="card">${head("Добовий графік генерації потужності", "Фактична сумарна DC-потужність за останній оброблений день", `<span class="tag mono" id="gen-peak"></span>`)}<div id="ch-gen" class="chart"></div></div>
-    <div class="card">${head(`Мій план на ${esc(day)}`, `Пристрої з ризиком ≥ ${prefs.threshold}% (ваш поріг). Позначайте перевірені.`, `<span class="tag mono" id="plan-count"></span>`)}
+    <div class="card" id="plan-card">${head(`Мій план на ${esc(day)}`, `Пристрої з ризиком ≥ ${prefs.threshold}% (ваш поріг). Позначайте перевірені.`, `<span class="tag mono" id="plan-count"></span>`)}
       <div class="mini-list" id="plan">${plan.length ? plan.slice(0, 8).map((d) => `<label class="task ${done[d.id] ? "done" : ""}"><input type="checkbox" data-plan="${esc(d.id)}" ${done[d.id] ? "checked" : ""}>
         <span class="t-body"><span class="t-title mono">${esc(d.id)}</span> <span class="dim">${esc(TYPE_UA[d.type] || d.type)}</span><br><span class="mini-reason">${esc(FAULT_UA[d.latest.fault_type] || d.latest.fault_type)}</span></span>
         ${badge(d.latest.band, `${fmt(d.latest.risk_pct)}%`)}<a href="#/prediction/${esc(d.id)}" title="Відкрити прогноз">→</a></label>`).join("") : `<div class="empty">Немає пристроїв вище вашого порогу ✓</div>`}
@@ -278,11 +387,14 @@ async function viewDashboard(v) {
   };
   $$("#sld-site button").forEach((b) => b.addEventListener("click", () => draw(b.dataset.s)));
   draw(site0);
+  $("#q-plan").addEventListener("click", () => $("#plan-card").scrollIntoView({ behavior: "smooth", block: "start" }));
+  $("#q-search").addEventListener("click", openPalette);
   $("#plan-count").textContent = `${Object.keys(done).filter((k) => done[k]).length} / ${plan.length} перевірено`;
   $$("[data-plan]").forEach((cb) => cb.addEventListener("change", () => {
     (prefs.plan[day] ||= {})[cb.dataset.plan] = cb.checked;
     if (cb.checked) prefs.ack[`${cb.dataset.plan}|${day}`] = "done";
     savePrefs(); cb.closest(".task").classList.toggle("done", cb.checked);
+    if (cb.checked && navigator.vibrate) navigator.vibrate(12);
     $("#plan-count").textContent = `${Object.values(prefs.plan[day]).filter(Boolean).length} / ${plan.length} перевірено`;
   }));
   const bands = ["low", "medium", "high", "critical"];
@@ -320,19 +432,23 @@ async function viewEquipment(v, param) {
       && (!q || `${d.id} ${d.name} ${TYPE_UA[d.type] || ""}`.toLowerCase().includes(q)));
     $("#f-count").textContent = `Показано ${list.length} з ${devs.length} пристроїв · клік по рядку відкриває картку`;
     $("#dev-rows").innerHTML = list.map((d) => `<tr class="click ${state.selected === d.id ? "sel" : ""}" data-id="${esc(d.id)}">
-      <td>${starBtn(d.id)}</td><td class="mono nowrap"><b>${esc(d.id)}</b></td><td><div style="font-weight:600">${esc(TYPE_UA[d.type] || d.type)}</div><div class="dim">${esc(d.name)}</div></td><td>${statusBadge(d)}</td>
+      <td>${starBtn(d.id)}</td><td class="mono nowrap"><b>${esc(d.id)}</b></td><td><div><div style="font-weight:600">${esc(TYPE_UA[d.type] || d.type)}</div><div class="dim">${esc(d.name)}</div></div></td><td>${statusBadge(d)}</td>
       <td>${d.latest ? probBar(d.latest.risk_pct) : "—"}</td><td class="muted">${d.latest ? esc(FAULT_UA[d.latest.fault_type] || d.latest.fault_type) : (d.has_telemetry ? "—" : "датчики не встановлені")}</td></tr>`).join("")
       || `<tr><td colspan="6" class="empty">Нічого не знайдено</td></tr>`;
-    $$("#dev-rows tr[data-id]").forEach((tr) => tr.addEventListener("click", () => { state.selected = tr.dataset.id; render(); showDevice(tr.dataset.id); }));
+    $$("#dev-rows tr[data-id]").forEach((tr) => tr.addEventListener("click", (e) => {
+      if (e.target.closest("[data-star]")) return;
+      state.selected = tr.dataset.id; render(); showDevice(tr.dataset.id); openDevSheet();
+    }));
   };
   $$("#f-type button").forEach((b) => b.addEventListener("click", () => { type = b.dataset.t; $$("#f-type button").forEach((x) => x.classList.toggle("on", x === b)); render(); }));
   ["#f-site", "#f-band"].forEach((s) => $(s).addEventListener("change", render));
   $("#f-q").addEventListener("input", render);
   $("#f-csv").addEventListener("click", () => downloadCSV(`solarpredict_equipment_${state.summary?.for_date || "export"}.csv`,
     [["id", "name", "type", "site", "status", "risk_pct", "deviation", "for_date", "favorite"], ...list.map((d) => [d.id, d.name, TYPE_UA[d.type] || d.type, d.site, d.status, d.latest?.risk_pct ?? "", d.latest ? FAULT_UA[d.latest.fault_type] || d.latest.fault_type : "", d.latest?.for_date ?? "", isFav(d.id) ? "так" : ""])]));
+  if (param === "fav") { type = "fav"; $$("#f-type button").forEach((x) => x.classList.toggle("on", x.dataset.t === "fav")); param = null; }
   render();
   const first = param || state.selected || devs.find((d) => d.id === "LAB-ARRAY-01")?.id;
-  if (first) { state.selected = first; render(); showDevice(first); }
+  if (first) { state.selected = first; render(); showDevice(first); if (param) openDevSheet(); }
 }
 
 async function showDevice(id) {
@@ -343,6 +459,7 @@ async function showDevice(id) {
   const tel = r.telemetry;
   const meta = d.meta || {};
   box.innerHTML = `
+    <div class="sheet-top"><span class="grab"></span><button class="btn icon" id="dv-x" aria-label="Закрити">×</button></div>
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:start">
       <div><div class="mono dim">${starBtn(d.id)} ${esc(d.id)}</div><h3 style="font-size:16px;margin:4px 0">${esc(d.name)}</h3>
       <div class="muted">${esc(TYPE_UA[d.type] || d.type)} · ${esc(SITE_SHORT[d.site] || d.site)}</div></div>
@@ -361,6 +478,7 @@ async function showDevice(id) {
     <h3 style="margin-top:14px">Моя нотатка <small>зберігається в цьому браузері</small></h3>
     <textarea id="dv-note" placeholder="Напр.: «Перевірити MC4 на стрінгу 2 під час виїзду 15.05»">${esc(prefs.notes[d.id] || "")}</textarea>
     <div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="dv-save">Зберегти нотатку</button><span class="dim" id="dv-saved"></span></div>`;
+  $("#dv-x").addEventListener("click", closeDevSheet);
   $("#dv-save").addEventListener("click", () => {
     const t = $("#dv-note").value.trim();
     if (t) prefs.notes[d.id] = t; else delete prefs.notes[d.id];
@@ -406,7 +524,7 @@ async function viewPrediction(v, param) {
   v.innerHTML = `
   <div class="card" style="padding:12px"><div class="filters"><label class="muted" for="p-dev">Пристрій:</label>
     <select id="p-dev">${scored.map((d) => `<option value="${esc(d.id)}" ${d.id === id ? "selected" : ""}>${isFav(d.id) ? "★ " : ""}${esc(d.id)} — ${esc(d.name)} (${fmt(d.latest.risk_pct)}%)</option>`).join("")}</select>
-    ${starBtn(id)}<span class="dim">Порада: <kbd>Ctrl K</kbd> — швидкий пошук будь-якого пристрою</span></div></div>
+    ${starBtn(id)}<span class="dim hide-touch">Порада: <kbd>Ctrl K</kbd> — швидкий пошук будь-якого пристрою</span></div></div>
   ${!last ? `<div class="card empty">Для цього пристрою немає прогнозів (телеметрія відсутня).</div>` : `
   <div class="grid g2e">
     <div class="card">${head(`Прогноз ризику · ${esc(id)}`, `за ${esc(last.for_date)}`, badge(last.band))}
@@ -510,7 +628,7 @@ async function viewAnalytics(v, param) {
 }
 
 // ---------------------------------------------------------------- Alert history (user statuses)
-async function viewHistory(v) {
+async function viewHistory(v, param) {
   const [preds, evs] = await Promise.all([api("/predictions?min_risk=30&source=daily_pipeline&limit=3000"), api("/events?limit=500")]);
   const evCount = {};
   evs.forEach((e) => { const k = `${e.device_id}|${e.for_date}`; evCount[k] = (evCount[k] || 0) + 1; });
@@ -537,6 +655,7 @@ async function viewHistory(v) {
     if (list.length > 400) $("#h-rows").insertAdjacentHTML("beforeend", `<tr><td colspan="6" class="dim">Показано перші 400 з ${list.length}. Звузьте фільтр або експортуйте CSV.</td></tr>`);
     $$("[data-ack]").forEach((s) => s.addEventListener("change", () => { prefs.ack[s.dataset.ack] = s.value; savePrefs(); toast(`Статус: ${ACK[s.value][0]}`); }));
   };
+  if (["critical", "high", "medium", "mine"].includes(param)) $("#h-band").value = param;
   ["#h-band", "#h-site", "#h-st"].forEach((s) => $(s).addEventListener("change", render));
   $("#h-q").addEventListener("input", render);
   $("#h-csv").addEventListener("click", () => downloadCSV(`solarpredict_alerts_${state.summary?.for_date || "export"}.csv`,
@@ -672,6 +791,7 @@ async function viewCabinet(v) {
         <div class="filters"><label class="btn" for="c-photo">🖼 Обрати фото</label><input type="file" id="c-photo" accept="image/*" hidden>
         <button class="btn" id="c-photo-x" ${prefs.photo ? "" : "disabled"}>Прибрати фото</button></div></div>
       <label class="check"><input type="checkbox" id="c-help" ${prefs.helpSeen ? "" : "checked"}> Показати довідку для новачків при наступному відкритті</label>
+      <label class="check"><input type="checkbox" id="c-banner" ${prefs.bannerHidden ? "" : "checked"}> Показувати плашку про походження даних</label>
     </div>
   </div>
   <div class="grid g2e">
@@ -683,6 +803,11 @@ async function viewCabinet(v) {
       ${notes.length ? `<div class="mini-list">${notes.map(([id, t]) => `<a class="mini" href="#/equipment/${esc(id)}"><div class="mini-top"><b class="mono">${esc(id)}</b><span class="dim">відкрити →</span></div><div class="mini-reason">${esc(t)}</div></a>`).join("")}</div>`
         : `<div class="empty">Нотаток ще немає. Додайте їх у картці пристрою.</div>`}</div>
   </div>
+  <div class="card install-card">${head("Додаток на телефоні", "Встановіть SolarPredict як застосунок: окрема іконка, повний екран, останні дані доступні без інтернету")}
+    <div class="install-hero"><img src="static/icons/icon-192.png" alt="" width="56" height="56"><div>
+      <b data-install-state>${isStandalone() ? "Ви вже у встановленому додатку ✓" : installEvt ? "Готово до встановлення" : isIOS() ? "iPhone / iPad: через Safari → «Поділитися» → «На екран „Додому“»" : "Android / ПК: кнопка нижче або меню браузера"}</b>
+      <div class="muted">Працює на Android, iPhone і комп'ютері. Нічого не завантажується з магазинів застосунків.</div></div>
+      <button class="btn primary" id="c-install" ${isStandalone() ? "disabled" : ""}>📱 Встановити</button></div></div>
   <div class="card">${head("Мої дані", "Кабінет зберігається лише в цьому браузері (localStorage) — без пароля й сервера")}
     <div class="filters"><button class="btn" id="c-exp">⇩ Експорт кабінету (JSON)</button><label class="btn" for="c-imp">⇧ Імпорт</label><input type="file" id="c-imp" accept="application/json,.json" hidden>
       <button class="btn" id="c-reset" style="color:var(--red-tx)">Скинути кабінет</button></div>
@@ -697,6 +822,8 @@ async function viewCabinet(v) {
   $("#c-tint").addEventListener("input", (e) => { prefs.tint = Number(e.target.value); $("#c-tint-v").textContent = `${Math.round(prefs.tint * 100)}%`; applyLook(); });
   $("#c-tint").addEventListener("change", savePrefs);
   $("#c-help").addEventListener("change", (e) => { prefs.helpSeen = !e.target.checked; savePrefs(); });
+  $("#c-install").addEventListener("click", installApp);
+  $("#c-banner").addEventListener("change", (e) => { prefs.bannerHidden = !e.target.checked; savePrefs(); toast("Застосується після оновлення сторінки"); });
   $("#c-photo").addEventListener("change", (e) => {
     const f = e.target.files[0];
     if (!f) return;
@@ -779,6 +906,7 @@ const HELP = [
 ];
 function openHelp() {
   $("#help-body").innerHTML = HELP.map(([t, d], i) => `<div class="help-step"><b class="n">${i + 1}</b><div><b>${esc(t)}</b><div class="muted">${esc(d)}</div></div></div>`).join("")
+    + (isTouch() ? `<div class="note"><b>На телефоні:</b> нижнє меню — головні розділи, «Ще» — решта, пошук і встановлення додатку. У таблицях кожен рядок — картка; натисніть на пристрій, щоб відкрити деталі знизу. Графіки: торкніться, щоб побачити значення.</div>` : "")
     + `<div class="note"><b>Гарячі клавіші:</b> <kbd>Ctrl</kbd>+<kbd>K</kbd> або <kbd>/</kbd> — пошук · <kbd>1</kbd>–<kbd>8</kbd> — розділи · <kbd>?</kbd> — ця довідка · <kbd>Esc</kbd> — закрити.</div>
        <div class="note">Дані — відкриті датасети (Lazzaretti 2020, Kaggle), не телеметрія KNESS.</div>`;
   $("#help-bg").classList.add("open");
@@ -792,7 +920,7 @@ $("#help-link").addEventListener("click", (e) => { e.preventDefault(); openHelp(
 document.addEventListener("keydown", (e) => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); return; }
-  if (e.key === "Escape") { closePalette(); closeHelp(); return; }
+  if (e.key === "Escape") { closePalette(); closeHelp(); closeMore(); closeDevSheet(); return; }
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "/") { e.preventDefault(); openPalette(); }
   else if (e.key === "?") openHelp();
@@ -811,6 +939,25 @@ $("#run-btn").addEventListener("click", async (e) => {
   b.innerHTML = t; await refreshHeader();
 });
 $("#burger").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+$("#search-ico").addEventListener("click", openPalette);
+$("#more-x").addEventListener("click", closeMore);
+$("#more-bg").addEventListener("click", (e) => { if (e.target.id === "more-bg") closeMore(); });
+$("#sheet-bg").addEventListener("click", closeDevSheet);
+$("#banner-x").addEventListener("click", (e) => { e.stopPropagation(); prefs.bannerHidden = true; savePrefs(); $("#banner").remove(); });
+$("#banner").addEventListener("click", () => $("#banner").classList.toggle("expanded"));
+if (prefs.bannerHidden) $("#banner").remove();
+// swipe down on a bottom sheet's handle closes it
+document.addEventListener("touchstart", (e) => {
+  const sheet = e.target.closest(".sheet-open, .modal-bg.sheet.open .modal");
+  if (!sheet || sheet.scrollTop > 0) return;
+  const y0 = e.touches[0].clientY;
+  const end = (ev) => { if (ev.changedTouches[0].clientY - y0 > 90) { closeDevSheet(); closeMore(); closeHelp(); } };
+  document.addEventListener("touchend", end, { once: true });
+}, { passive: true });
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register("sw.js").catch(() => { /* not allowed here (e.g. sandboxed viewer) — site still works */ });
+}
+setNet(navigator.onLine);
 window.addEventListener("hashchange", route);
 window.addEventListener("load", async () => {
   applyLook(); renderNav();

@@ -2,10 +2,20 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="SolarPredict AI — оцінка ризику несправностей обладнання сонячної електростанції за телеметрією.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SolarPredict">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="static/icons/apple-touch-icon.png">
   <title>SolarPredict AI — прогноз відмов обладнання СЕС</title>
-  <meta name="claude:search" content="Онлайн-демо SolarPredict AI: темна панель моніторингу сонячної електростанції з оцінкою ризику несправностей обладнання. Можна переглянути стан станції, список обладнання, AI-прогноз із факторами, аналітику, приклади аналізу CSV і щоденні звіти. Дані — знімок відкритих датасетів.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='8' fill='%23e07a16'/></svg>">
+  <meta name="claude:search" content="Онлайн-демо SolarPredict AI: панель моніторингу (працює і на телефоні, можна встановити як додаток) сонячної електростанції з оцінкою ризику несправностей обладнання. Можна переглянути стан станції, список обладнання, AI-прогноз із факторами, аналітику, приклади аналізу CSV і щоденні звіти. Дані — знімок відкритих датасетів.">
+  <link rel="icon" href="static/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="static/icons/icon-192.png" type="image/png" sizes="192x192">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -52,33 +62,39 @@
         <div class="tb-left">
           <button class="btn icon burger" id="burger" aria-label="Меню">☰</button>
           <div>
-            <div class="title-row"><h1 id="page-title">Головна панель</h1><span class="tag mono" id="date-chip" title="Останній оброблений день демо-календаря">—</span></div>
+            <div class="title-row"><h1 id="page-title">Головна панель</h1><span class="tag mono" id="date-chip" title="Останній оброблений день демо-календаря">—</span><span class="tag net-chip" id="net-chip" hidden>● Офлайн</span></div>
             <div class="sub" id="page-sub"></div>
           </div>
         </div>
         <div class="top-actions">
           <button class="btn hide-sm" id="search-btn" title="Пошук пристроїв і розділів (Ctrl+K)">⌕ Пошук <kbd>Ctrl K</kbd></button>
+          <button class="btn icon show-sm-flex" id="search-ico" aria-label="Пошук"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
           <a class="btn icon hide-sm" href="#/cabinet" id="me-btn" title="Кабінет користувача">👤</a>
           <button class="btn primary" id="run-btn" title="Обробити наступний день телеметрії (ручний запуск щоденного аналізу)">▶ <span class="hide-sm">Запустити щоденний аналіз</span><span class="show-sm">Аналіз</span></button>
         </div>
       </div>
     </header>
-    <div class="banner" id="banner">
+    <div class="banner" id="banner" title="Натисніть, щоб розгорнути"><span class="banner-txt">
       <b>Онлайн-демо: знімок даних без сервера.</b> Кнопки запуску аналізу та завантаження власних CSV працюють у повній версії (запуск локально або Docker). <b>Демо на відкритих даних.</b> Тестова СЕС — реальні виміри з мітками штучно внесених несправностей
       (Lazzaretti et al., 2020); Plant 1/2 — реальна телеметрія інверторів без міток відмов (Kaggle).
-      Це не телеметрія KNESS. «Ризик, %» — оцінка моделі, а не калібрована ймовірність відмови.
-      <button class="x" onclick="this.parentElement.remove()" aria-label="Закрити">×</button>
+      Це не телеметрія KNESS. «Ризик, %» — оцінка моделі, а не калібрована ймовірність відмови.</span>
+      <button class="x" id="banner-x" aria-label="Закрити">×</button>
     </div>
     <div class="content"><section id="view" class="view"></section></div>
   </main>
+  <div class="sheet-bg" id="sheet-bg"></div>
 </div>
 <nav class="mobile-nav" id="mnav" aria-label="Мобільне меню"></nav>
 <div class="modal-bg" id="pal-bg"><div class="modal" role="dialog" aria-label="Пошук">
   <input id="pal-input" type="search" placeholder="Пошук: ID пристрою, тип, розділ…" autocomplete="off">
   <div class="body" id="pal-list" style="padding:6px 0"></div></div></div>
-<div class="modal-bg" id="help-bg"><div class="modal" role="dialog" aria-label="Довідка">
+<div class="modal-bg sheet" id="help-bg"><div class="modal" role="dialog" aria-label="Довідка">
   <header><b>Як користуватися SolarPredict AI</b><button class="btn icon" id="help-x" aria-label="Закрити">×</button></header>
   <div class="body" id="help-body"></div></div></div>
+<div class="modal-bg sheet" id="more-bg"><div class="modal" role="dialog" aria-label="Ще розділи">
+  <div class="grab" aria-hidden="true"></div>
+  <header><b>Усі розділи</b><button class="btn icon" id="more-x" aria-label="Закрити">×</button></header>
+  <div class="body" id="more-body"></div></div></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

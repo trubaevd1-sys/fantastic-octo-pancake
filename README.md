@@ -149,6 +149,8 @@ solarpredict-ai/
 
 ## Скриншоти
 
+🎬 **Демо-відео (30 с):** [docs/video/solarpredict_demo_30s.mp4](docs/video/solarpredict_demo_30s.mp4)
+
 | Прогноз відмов | Моніторинг обладнання |
 |---|---|
 | ![](docs/img/prediction_LAB-ARRAY-01.png) | ![](docs/img/equipment.png) |
